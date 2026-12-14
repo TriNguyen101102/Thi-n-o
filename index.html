@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PERCENT">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>PERCENT – Theo dõi tiến độ</title>
+<style>
+:root{--bg:#0b0f16;--card:#121a27;--line:#263244;--text:#f4f6fa;--muted:#9aa7b8;--green:#39c477;--gold:#e7c77c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:35px}
+header{padding:calc(22px + env(safe-area-inset-top)) 18px 20px;background:#101827;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:13px;font-weight:800;letter-spacing:1.5px}
+h1{font-size:25px;margin:20px 0 4px}.muted{color:var(--muted);font-size:13px}
+main{max-width:700px;margin:auto;padding:17px}
+.overall,.card,.empty{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.overall{margin-top:16px}.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.big{font-size:36px;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#293342;border-radius:20px;overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;background:var(--green);border-radius:20px}
+.section{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px;font-size:18px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{min-width:0}.emoji{font-size:22px}.name{font-size:16px;font-weight:750;margin:12px 0 5px;overflow-wrap:anywhere}.percent{font-size:29px;font-weight:850;color:var(--green)}
+.controls{display:flex;gap:7px;margin-top:12px}.controls button{flex:1}
+button{border:0;border-radius:11px;padding:11px 12px;font-size:14px;font-weight:750;background:var(--green);color:#07130c}
+button.alt{background:#263244;color:var(--text)}button.danger{background:#48252d;color:#ffd9de}
+button:active{transform:scale(.98)}
+.add{width:100%;padding:15px;margin-top:14px;background:#202d40;color:#e7effa;border:1px dashed #52627a}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.modal.show{display:flex}
+.sheet{width:100%;max-width:520px;background:#172233;border:1px solid #34445a;border-radius:22px;padding:20px 17px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 15px;font-size:20px}
+label{display:block;font-size:13px;color:#c4cedb;margin:12px 0 6px}
+input,select{width:100%;background:#0d1521;border:1px solid #39495e;border-radius:11px;padding:13px;color:white;font-size:16px}
+.row{display:flex;gap:9px}.row>*{flex:1}.sheet-actions{display:flex;gap:9px;margin-top:18px}.sheet-actions button{flex:1}
+small{color:var(--muted);display:block;margin-top:9px;line-height:1.4}
+footer{text-align:center;color:#68778b;font-size:11px;padding:20px}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.percent{font-size:26px}}
+</style></head><body>
+<header><div class="top"><span>◈ PERCENT</span><span>PROGRESS TRACKER</span></div><h1>Bảng tiến độ của tôi</h1><div class="muted" id="date"></div>
+<div class="overall"><div class="line"><strong>TIẾN ĐỘ TỔNG</strong><span class="big" id="total">0%</span></div><div class="bar"><i id="totalbar" style="width:0%"></i></div><div class="muted" style="margin-top:8px">Trung bình phần trăm của các danh mục</div></div>
+</header>
+<main><div class="section"><span>Các danh mục</span><span class="muted" id="count"></span></div>
+<div class="grid" id="grid"></div><button class="add" id="add">＋ Thêm danh mục mới</button>
+<div class="muted" style="margin-top:14px">Nhấn “Hoàn thành” để tăng phần trăm theo mức tăng đã chọn. Có thể chỉnh mức tăng, sửa hoặc xóa từng danh mục.</div>
+</main><footer>Dữ liệu tự lưu trên thiết bị này · PERCENT</footer>
+<div class="modal" id="modal"><div class="sheet"><h2 id="modalTitle">Thêm danh mục</h2>
+<label>Tên danh mục</label><input id="name" maxlength="35" placeholder="Ví dụ: Tập luyện, tiết kiệm...">
+<div class="row"><div><label>Phần trăm ban đầu</label><input id="start" type="number" min="0" max="100" value="0"></div><div><label>Mỗi lần hoàn thành tăng</label><input id="step" type="number" min="1" max="100" value="5"></div></div>
+<label>Biểu tượng</label><select id="icon"><option>🎯</option><option>🏋️</option><option>💰</option><option>📚</option><option>🎨</option><option>💼</option><option>❤️</option><option>🏃</option><option>🧠</option><option>⭐</option><option>🎮</option><option>📈</option></select>
+<small>Mỗi lần bấm Hoàn thành, phần trăm sẽ tăng theo mức bạn đặt và dừng ở 100%.</small>
+<div class="sheet-actions"><button class="alt" id="cancel">Hủy</button><button id="save">Lưu danh mục</button></div></div></div>
+<script>
+const starter=[
+{id:"fitness",name:"Thể chất",icon:"🏋️",value:60,step:5},
+{id:"finance",name:"Tài chính",icon:"💰",value:25,step:5},
+{id:"income",name:"Kiếm tiền",icon:"🎨",value:40,step:5},
+{id:"goals",name:"Mục tiêu",icon:"🎯",value:15,step:5}
+];
+let items=JSON.parse(localStorage.getItem("percent_items")||"null")||starter;
+let editId=null;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem("percent_items",JSON.stringify(items))}
+function render(){
+ const avg=items.length?Math.round(items.reduce((s,x)=>s+x.value,0)/items.length):0;
+ $("total").textContent=avg+"%";$("totalbar").style.width=avg+"%";$("count").textContent=items.length+" mục";
+ $("date").textContent=new Intl.DateTimeFormat("vi-VN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+ $("grid").innerHTML=items.map(x=>`<article class="card"><div class="line"><span class="emoji">${esc(x.icon)}</span><span class="muted">+${x.step}% / lần</span></div><div class="name">${esc(x.name)}</div><div class="percent">${x.value}%</div><div class="bar"><i style="width:${x.value}%"></i></div><div class="controls"><button data-done="${x.id}" ${x.value>=100?"disabled":""}>${x.value>=100?"Đã đủ 100%":"✓ Hoàn thành"}</button><button class="alt" data-edit="${x.id}">⋯</button></div></article>`).join("");
+ document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{let x=items.find(x=>x.id===b.dataset.done);x.value=Math.min(100,x.value+x.step);persist();render()});
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openNew(){editId=null;$("modalTitle").textContent="Thêm danh mục";$("name").value="";$("start").value=0;$("step").value=5;$("icon").value="🎯";$("save").textContent="Thêm danh mục";$("modal").classList.add("show")}
+function openEdit(id){let x=items.find(x=>x.id===id);editId=id;$("modalTitle").textContent="Chỉnh sửa danh mục";$("name").value=x.name;$("start").value=x.value;$("step").value=x.step;$("icon").value=x.icon;$("save").textContent="Lưu thay đổi";$("modal").classList.add("show")}
+function close(){ $("modal").classList.remove("show") }
+$("add").onclick=openNew;$("cancel").onclick=close;
+$("save").onclick=()=>{let name=$("name").value.trim(),value=Number($("start").value),step=Number($("step").value);if(!name){alert("Hãy nhập tên danh mục.");return}if(!Number.isFinite(value)||value<0||value>100||!Number.isFinite(step)||step<1||step>100){alert("Phần trăm phải từ 0–100 và mức tăng từ 1–100.");return}
+ if(editId){let x=items.find(x=>x.id===editId);Object.assign(x,{name,value,step,icon:$("icon").value})}else{items.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,value,step,icon:$("icon").value})}
+ persist();close();render()};
+$("grid").addEventListener("click",e=>{let b=e.target.closest("[data-edit]");if(!b)return;});
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))close()});
+$("grid").addEventListener("contextmenu",e=>{let c=e.target.closest(".card");if(!c)return;e.preventDefault()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("grid").addEventListener("dblclick",e=>{let card=e.target.closest(".card");if(!card)return;let idx=[...$("grid").children].indexOf(card),x=items[idx];if(x&&confirm(`Xóa danh mục “${x.name}”?`)){items.splice(idx,1);persist();render()}});
+render();
+</script></body></html>
